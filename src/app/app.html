@@ -1,0 +1,569 @@
+<!-- Skip link for keyboard accessibility -->
+<a
+  href="#main-content"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-sky-500 focus:text-slate-950 focus:font-semibold"
+>
+  Skip to main content
+</a>
+
+<!-- Persistent real-time 3D keyboard & starfield backdrop -->
+<app-keyboard-scene
+  #kbScene
+  [keys]="config.technologies"
+  [scrollProgress]="scrollProgress()"
+  [isDark]="isDark()"
+  [interactive]="isKeyboardInteractive()"
+  [reducedMotion]="reducedMotion()"
+  [assetSlot]="config.assets.keyboardHero"
+  (activeKeyChange)="onActiveKeyChange($event)"
+/>
+
+<!-- Fixed minimal header -->
+<header
+  class="fixed top-0 inset-x-0 z-40 h-16 px-6 md:px-10 flex items-center justify-between gap-6 transition-colors duration-200"
+  [class]="scrollProgress() > 0.03 ? 'bg-white/75 dark:bg-[#050814]/75 border-b border-slate-900/10 dark:border-white/5' : 'bg-transparent'"
+>
+  <a
+    href="#hero"
+    (click)="scrollToSection('hero'); $event.preventDefault()"
+    class="display-heading text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+  >
+    {{ config.brand.shortName }}
+  </a>
+
+  <div class="flex items-center gap-3 sm:gap-4 shrink-0">
+    <!-- Theme toggle -->
+    <button
+      type="button"
+      class="w-10 h-10 rounded-lg flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-slate-900/10 dark:hover:bg-white/10 transition-colors cursor-pointer"
+      [attr.aria-label]="config.navigation.themeToggleLabel"
+      [attr.aria-pressed]="!isDark()"
+      (click)="toggleTheme()"
+    >
+      <mat-icon class="!text-[20px] !w-5 !h-5">{{ isDark() ? 'dark_mode' : 'light_mode' }}</mat-icon>
+    </button>
+
+    <!-- Real GitHub profile link -->
+    <a
+      [href]="config.brand.githubRepoUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Visit Samer Rayen Ncib on GitHub"
+      class="hidden sm:inline-flex items-center gap-2 h-9 px-3 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border-slate-900/15 text-slate-900 hover:bg-slate-900/10 dark:border-white/20 dark:text-white dark:hover:bg-white/10"
+    >
+      <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+        <path
+          d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+        />
+      </svg>
+      <span>GitHub</span>
+    </a>
+
+    <!-- Menu button -->
+    <button
+      type="button"
+      class="inline-flex items-center gap-2.5 h-10 px-2.5 rounded-lg text-sm font-semibold text-slate-900 dark:text-white hover:bg-slate-900/10 dark:hover:bg-white/10 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="site-menu-drawer"
+      (click)="toggleMenu()"
+    >
+      <span>{{ menuOpen() ? config.navigation.closeLabel : config.navigation.menuLabel }}</span>
+      <span class="flex flex-col gap-1.5 w-6" aria-hidden="true">
+        <span
+          class="block h-[2px] w-full rounded bg-current transition-transform duration-200"
+          [class]="menuOpen() ? 'rotate-45 translate-y-[4px]' : ''"
+        ></span>
+        <span
+          class="block h-[2px] w-full rounded bg-current transition-transform duration-200"
+          [class]="menuOpen() ? '-rotate-45 -translate-y-[4px]' : ''"
+        ></span>
+      </span>
+    </button>
+  </div>
+</header>
+
+<!-- Full-screen accessible navigation drawer -->
+@if (menuOpen()) {
+  <div
+    id="site-menu-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Site navigation"
+    class="fixed inset-0 z-50 bg-slate-100/95 dark:bg-[#050814]/96 flex flex-col justify-between p-8 md:p-14"
+  >
+    <div class="flex items-center justify-between">
+      <span class="display-heading text-xl font-extrabold text-slate-900 dark:text-white">
+        {{ config.brand.shortName }}
+      </span>
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 h-11 px-4 rounded-lg border text-sm font-semibold border-slate-900/15 text-slate-900 dark:border-white/20 dark:text-white hover:bg-slate-900/10 dark:hover:bg-white/10 cursor-pointer"
+        (click)="closeMenu()"
+      >
+        <span>{{ config.navigation.closeLabel }}</span>
+        <mat-icon class="!text-[20px] !w-5 !h-5">close</mat-icon>
+      </button>
+    </div>
+
+    <nav class="flex flex-col gap-3 md:gap-5 max-w-3xl">
+      @for (item of config.navigation.items; track item.id; let i = $index) {
+        <a
+          [href]="item.href"
+          (click)="scrollToSection(item.id); $event.preventDefault()"
+          class="display-heading group flex items-baseline gap-4 text-4xl sm:text-6xl font-black text-slate-800 dark:text-slate-100 hover:text-sky-600 dark:hover:text-sky-400 transition-colors"
+        >
+          <span class="font-mono text-sm font-normal text-slate-500 tabular-nums">0{{ i + 1 }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="flex flex-wrap items-center gap-6 text-sm text-slate-600 dark:text-slate-400">
+      <a [href]="'mailto:' + config.sections.contact.emailAddress" class="hover:text-slate-900 dark:hover:text-white underline underline-offset-4">
+        {{ config.sections.contact.emailDisplay }}
+      </a>
+      <a [href]="config.brand.githubRepoUrl" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-white">
+        GitHub
+      </a>
+      <a
+        href="https://www.linkedin.com/in/samer-ryan-ncib-984b9b278/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-slate-900 dark:hover:text-white"
+      >
+        LinkedIn
+      </a>
+    </div>
+  </div>
+}
+
+<main id="main-content" class="relative z-10">
+  <!-- 1. Hero Section -->
+  <section
+    id="hero"
+    class="relative min-h-screen max-w-7xl mx-auto px-6 md:px-10 pt-24 pb-20 flex flex-col justify-center"
+  >
+    <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+      <div class="lg:col-span-6 space-y-5">
+        <p class="text-base sm:text-lg font-medium text-slate-600 dark:text-slate-300">
+          {{ config.brand.greeting }}
+        </p>
+
+        <h1
+          class="display-heading font-black text-[3.85rem] sm:text-[5.25rem] lg:text-[6.25rem] leading-[0.94] tracking-tight text-slate-900 dark:text-white"
+        >
+          <span class="block">{{ config.brand.displayLine1 }}</span>
+          <span class="block">{{ config.brand.displayLine2 }}</span>
+        </h1>
+
+        <div class="space-y-1.5 pt-1">
+          <p class="text-lg sm:text-xl font-semibold text-slate-800 dark:text-slate-200">
+            {{ config.brand.role }}
+          </p>
+          <p class="text-sm sm:text-[15px] leading-relaxed max-w-md text-slate-600 dark:text-slate-400">
+            {{ config.brand.location }}
+          </p>
+        </div>
+
+        <!-- Primary CTA linking directly to Samer's attached resume PDF + real socials -->
+        <div class="pt-4 space-y-3 max-w-[320px]">
+          <a
+            [href]="config.hero.resumeUrl"
+            [attr.download]="config.hero.resumeFilename"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full h-12 rounded-lg font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 bg-[var(--surface-btn)] text-[var(--surface-btn-text)]"
+          >
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">description</mat-icon>
+            <span>{{ config.hero.resumeLabel }}</span>
+          </a>
+
+          <div class="grid grid-cols-4 gap-2.5">
+            <a
+              href="#contact"
+              (click)="scrollToSection('contact'); $event.preventDefault()"
+              class="col-span-1 h-11 rounded-lg border text-xs font-bold flex items-center justify-center transition-colors whitespace-nowrap bg-[var(--surface-btn-ghost)] hover:bg-[var(--surface-btn-ghost-hover)] border-[var(--border-hairline)] text-slate-900 dark:text-white"
+            >
+              {{ config.hero.hireMeLabel }}
+            </a>
+
+            @for (social of config.socials; track social.id) {
+              <a
+                [href]="social.url"
+                [attr.target]="social.id === 'email' ? null : '_blank'"
+                [attr.rel]="social.id === 'email' ? null : 'noopener noreferrer'"
+                [attr.aria-label]="social.label"
+                class="h-11 rounded-lg border flex items-center justify-center transition-colors bg-[var(--surface-btn-ghost)] hover:bg-[var(--surface-btn-ghost-hover)] border-[var(--border-hairline)] text-slate-900 dark:text-white"
+              >
+                @if (social.id === 'github') {
+                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+                    <path
+                      d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+                    />
+                  </svg>
+                } @else if (social.id === 'linkedin') {
+                  <span class="text-xs font-black">in</span>
+                } @else {
+                  <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">mail</mat-icon>
+                }
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Clear right viewport window for the hero 3D mechanical keyboard -->
+      <div class="lg:col-span-6 h-56 sm:h-72 lg:h-[480px]" aria-hidden="true"></div>
+    </div>
+
+    <!-- Bottom-center minimal vertical scroll indicator -->
+    <button
+      type="button"
+      class="absolute bottom-8 left-1/2 -translate-x-1/2 w-6 h-11 rounded-full border-2 border-slate-900/50 dark:border-white/70 flex justify-center pt-2 cursor-pointer hover:border-sky-400 transition-colors"
+      [attr.aria-label]="config.hero.scrollPromptLabel"
+      (click)="scrollToSection('tech-stack')"
+    >
+      <span class="scroll-pill-dot block w-1 h-2.5 rounded-full bg-slate-900 dark:bg-white"></span>
+    </button>
+  </section>
+
+  <!-- 2. Tech Stack Section (Interactive 3D Keyboard Stage) -->
+  <section
+    [id]="config.sections.techStack.id"
+    class="relative min-h-[105vh] max-w-7xl mx-auto px-6 md:px-10 pt-24 pb-16 flex flex-col items-center pointer-events-none"
+  >
+    <div class="text-center space-y-2.5 pointer-events-auto">
+      <h2
+        class="display-heading font-black text-4xl sm:text-6xl lg:text-[4.25rem] tracking-tight text-slate-900 dark:text-white"
+      >
+        {{ config.sections.techStack.heading }}
+      </h2>
+      <p class="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300">
+        {{ config.sections.techStack.hint }}
+      </p>
+    </div>
+
+    <div class="flex-1 min-h-[420px] sm:min-h-[500px] w-full flex items-end justify-center pb-6">
+      <div
+        class="pointer-events-auto max-w-xl w-full min-h-[68px] flex flex-col items-center justify-center text-center px-4"
+        aria-live="polite"
+      >
+        @if (activeKey(); as key) {
+          <div
+            class="inline-flex items-center gap-3 rounded-xl border px-4 py-2.5 bg-[var(--surface-card-strong)] border-[var(--border-hairline)] shadow-lg"
+          >
+            <app-tech-icon [id]="key.id" [size]="24" />
+            <div class="text-left">
+              <p class="text-sm font-bold text-slate-900 dark:text-white leading-tight">
+                {{ key.name }}
+                <span class="font-normal text-xs text-slate-500 dark:text-slate-400">
+                  · {{ key.category }} · Key {{ key.shortcutKey }}
+                </span>
+              </p>
+              <p class="text-xs text-slate-600 dark:text-slate-300 leading-snug">
+                {{ key.description }}
+              </p>
+            </div>
+          </div>
+        } @else {
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Select any keycap above or press its letter key to inspect Cloud, DevOps &amp; Web tools.
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- Compact quick-select strip on narrow viewports -->
+    <div class="pointer-events-auto flex flex-wrap justify-center gap-2 max-w-md md:sr-only">
+      @for (key of config.technologies.slice(0, 12); track key.id) {
+        <button
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold border-[var(--border-hairline)] bg-[var(--surface-card)] text-slate-900 dark:text-white cursor-pointer"
+          (click)="tapTechKey(key)"
+        >
+          {{ key.shortLabel }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- 3. Experience Timeline Section + Education / Certs / Languages -->
+  <section
+    [id]="config.sections.experience.id"
+    class="relative min-h-screen max-w-4xl mx-auto px-6 md:px-10 py-28 flex flex-col justify-center"
+  >
+    <div class="text-center space-y-2.5 mb-12">
+      <h2
+        class="display-heading font-black text-4xl sm:text-6xl lg:text-[4.25rem] tracking-tight text-slate-900 dark:text-white"
+      >
+        {{ config.sections.experience.heading }}
+      </h2>
+      <p class="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300">
+        {{ config.sections.experience.subtitle }}
+      </p>
+    </div>
+
+    <div
+      class="rounded-2xl border overflow-hidden divide-y bg-[var(--surface-card-strong)] border-[var(--border-hairline)] divide-[var(--border-subtle)] shadow-2xl"
+    >
+      @for (exp of config.experiences; track trackExperience($index, exp); let i = $index) {
+        <article [attr.data-asset-slot]="exp.assetSlot">
+          <button
+            type="button"
+            class="w-full text-left p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors hover:bg-slate-900/5 dark:hover:bg-white/[0.03] cursor-pointer"
+            [attr.aria-expanded]="isExperienceExpanded(i)"
+            (click)="toggleExperience(i)"
+          >
+            <div>
+              <h3 class="display-heading text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+                {{ exp.role }}
+              </h3>
+              <p class="text-sm font-medium text-slate-600 dark:text-slate-400">
+                {{ exp.company }} · {{ exp.location }}
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                {{ exp.period }}
+              </span>
+              <mat-icon
+                class="!text-[18px] !w-[18px] !h-[18px] text-slate-500 transition-transform duration-200"
+                [class.rotate-180]="isExperienceExpanded(i)"
+              >
+                expand_more
+              </mat-icon>
+            </div>
+          </button>
+
+          @if (isExperienceExpanded(i)) {
+            <div class="px-6 sm:px-7 pb-7 pt-1 space-y-5">
+              <ul class="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-5">
+                @for (bullet of exp.highlights; track bullet) {
+                  <li>{{ bullet }}</li>
+                }
+              </ul>
+
+              <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+                @for (tech of exp.stack; track tech) {
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                    <app-tech-icon [id]="stackNameToIcon(tech)" [size]="15" />
+                    <span>{{ tech }}</span>
+                  </span>
+                }
+              </div>
+            </div>
+          }
+        </article>
+      }
+
+      <!-- Compact Education, Certification & Languages panel from CV -->
+      <div class="p-6 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-900/[0.02] dark:bg-white/[0.015]">
+        <div class="space-y-3">
+          <h3 class="display-heading text-sm font-extrabold text-slate-900 dark:text-white">
+            {{ config.sections.experience.educationHeading }}
+          </h3>
+          <div class="space-y-2.5">
+            @for (edu of config.education; track edu.school) {
+              <div class="text-xs leading-relaxed">
+                <p class="font-bold text-slate-800 dark:text-slate-200">
+                  {{ edu.degree }}
+                </p>
+                <p class="text-slate-600 dark:text-slate-400">
+                  {{ edu.school }} · <span class="font-mono tabular-nums">{{ edu.period }}</span>
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <h3 class="display-heading text-sm font-extrabold text-slate-900 dark:text-white">
+              {{ config.sections.experience.certificationHeading }}
+            </h3>
+            <ul class="space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed list-disc pl-4">
+              @for (cert of config.certifications; track cert) {
+                <li>{{ cert }}</li>
+              }
+            </ul>
+          </div>
+
+          <div class="space-y-1.5">
+            <h3 class="display-heading text-sm font-extrabold text-slate-900 dark:text-white">
+              {{ config.sections.experience.languagesHeading }}
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-300">
+              {{ config.languages.join(' · ') }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Projects Curved 3D Gallery Section -->
+  <section
+    [id]="config.sections.projects.id"
+    class="relative py-24 md:py-28 flex flex-col justify-center overflow-hidden"
+  >
+    <div class="text-center space-y-2.5 mb-8 px-6">
+      <h2
+        class="display-heading font-black text-4xl sm:text-6xl lg:text-[4.25rem] tracking-tight text-slate-900 dark:text-white"
+      >
+        {{ config.sections.projects.heading }}
+      </h2>
+      <p class="text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300">
+        {{ config.sections.projects.subtitle }}
+      </p>
+    </div>
+
+    <app-projects-carousel
+      [projects]="config.projects"
+      [reducedMotion]="reducedMotion()"
+      (selectProject)="openProjectModal($event)"
+    />
+  </section>
+
+  <!-- 5. Contact Section -->
+  <app-contact-section
+    [copy]="config.sections.contact"
+    [assetSlot]="config.assets.contactMark"
+  />
+</main>
+
+<!-- Footer -->
+<footer
+  class="relative z-10 border-t border-[var(--border-subtle)] bg-white/50 dark:bg-[#040711]/70 px-6 md:px-10 py-6"
+>
+  <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400">
+    <p class="tabular-nums">
+      © {{ config.brand.copyrightYear }} {{ config.brand.copyrightOwner }} · All rights reserved.
+    </p>
+
+    <div class="flex items-center gap-5 text-slate-800 dark:text-slate-200">
+      @for (social of config.socials; track social.id) {
+        <a
+          [href]="social.url"
+          [attr.target]="social.id === 'email' ? null : '_blank'"
+          [attr.rel]="social.id === 'email' ? null : 'noopener noreferrer'"
+          [attr.aria-label]="social.label"
+          class="hover:text-sky-500 transition-colors inline-flex items-center"
+        >
+          @if (social.id === 'github') {
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current" aria-hidden="true">
+              <path
+                d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"
+              />
+            </svg>
+          } @else if (social.id === 'linkedin') {
+            <span class="text-xs font-black px-1 py-0.5 rounded bg-current/10">in</span>
+          } @else {
+            <mat-icon class="!text-[17px] !w-[17px] !h-[17px]">mail</mat-icon>
+          }
+        </a>
+      }
+    </div>
+
+    <div class="flex items-center gap-5 font-semibold text-slate-800 dark:text-slate-200">
+      <a
+        [href]="config.hero.resumeUrl"
+        [attr.download]="config.hero.resumeFilename"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-sky-500 transition-colors whitespace-nowrap"
+      >
+        Resume PDF
+      </a>
+      <a
+        href="#contact"
+        (click)="scrollToSection('contact'); $event.preventDefault()"
+        class="hover:text-sky-500 transition-colors whitespace-nowrap"
+      >
+        Contact
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- Project Detail Modal -->
+@if (selectedProject(); as project) {
+  <div
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="project.title + ' details'"
+    class="fixed inset-0 z-50 flex items-center justify-center p-5"
+  >
+    <button
+      type="button"
+      aria-label="Close project details"
+      class="fixed inset-0 bg-black/70 cursor-default"
+      (click)="closeProjectModal()"
+    ></button>
+    <div
+      class="relative z-10 max-w-lg w-full rounded-2xl border overflow-hidden shadow-2xl bg-[var(--surface-card-strong)] border-[var(--border-hairline)]"
+    >
+      <div
+        class="h-44 relative p-6 flex flex-col justify-between"
+        [style.background]="'linear-gradient(135deg, ' + project.gradientFrom + ' 0%, ' + project.gradientVia + ' 55%, ' + project.gradientTo + ' 100%)'"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <span class="text-xs font-semibold text-white/85">
+            {{ project.category }} · {{ project.period }}
+          </span>
+          <button
+            type="button"
+            class="w-9 h-9 rounded-full bg-black/30 text-white hover:bg-black/50 flex items-center justify-center cursor-pointer"
+            aria-label="Close modal"
+            (click)="closeProjectModal()"
+          >
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">close</mat-icon>
+          </button>
+        </div>
+        <div>
+          <h3 class="display-heading text-3xl font-black text-white leading-tight">
+            {{ project.title }}
+          </h3>
+          <p class="text-sm text-white/90">{{ project.organization }}</p>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          {{ project.description }}
+        </p>
+
+        <ul class="space-y-1.5 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
+          @for (item of project.highlights; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1">
+          @for (icon of project.stackIcons; track icon) {
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <app-tech-icon [id]="icon" [size]="18" />
+              <span class="uppercase">{{ icon }}</span>
+            </span>
+          }
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            class="h-10 px-4 rounded-lg border text-xs font-semibold border-[var(--border-hairline)] text-slate-800 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 cursor-pointer"
+            (click)="closeProjectModal()"
+          >
+            Close
+          </button>
+          <a
+            href="#contact"
+            (click)="scrollToSection('contact'); closeProjectModal(); $event.preventDefault()"
+            class="h-10 px-5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 bg-[var(--surface-btn)] text-[var(--surface-btn-text)]"
+          >
+            <span>Discuss this project</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,136 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  --canvas-bg: #eef2f7;
+  --canvas-bg-deep: #dfe6f0;
+  --surface-card: rgba(255, 255, 255, 0.88);
+  --surface-card-strong: rgba(255, 255, 255, 0.96);
+  --surface-input: #f1f5f9;
+  --surface-btn: #0f172a;
+  --surface-btn-text: #f8fafc;
+  --surface-btn-ghost: rgba(15, 23, 42, 0.08);
+  --surface-btn-ghost-hover: rgba(15, 23, 42, 0.14);
+  --border-hairline: rgba(15, 23, 42, 0.14);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --text-primary: #0b1020;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent-glow: rgba(56, 189, 248, 0.18);
+  --accent-violet: rgba(99, 102, 241, 0.14);
+}
+
+.dark {
+  --canvas-bg: #050814;
+  --canvas-bg-deep: #02040a;
+  --surface-card: rgba(10, 15, 28, 0.82);
+  --surface-card-strong: rgba(9, 13, 24, 0.94);
+  --surface-input: rgba(30, 36, 52, 0.85);
+  --surface-btn: #f8fafc;
+  --surface-btn-text: #090d16;
+  --surface-btn-ghost: rgba(15, 21, 35, 0.85);
+  --surface-btn-ghost-hover: rgba(30, 41, 59, 0.95);
+  --border-hairline: rgba(148, 163, 184, 0.18);
+  --border-subtle: rgba(148, 163, 184, 0.1);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-glow: rgba(56, 189, 248, 0.12);
+  --accent-violet: rgba(99, 102, 241, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--canvas-bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--canvas-bg);
+  color: var(--text-primary);
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 280ms ease, color 280ms ease;
+}
+
+.display-heading {
+  font-family: var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Custom focus indicator for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Hide scrollbars cleanly on the horizontal project scroller while staying scrollable */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Scroll indicator subtle bounce */
+@keyframes scroll-pill-drop {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(10px);
+    opacity: 0.35;
+  }
+}
+
+.scroll-pill-dot {
+  animation: scroll-pill-drop 1.8s ease-in-out infinite;
+}
+
+/* CSS 3D fallback keyboard perspective for environments without WebGL */
+.css-fallback-stage {
+  perspective: 1200px;
+}
+.css-fallback-keyboard {
+  transform: rotateX(52deg) rotateZ(-32deg);
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 3D card perspective for curved project carousel */
+.project-stage {
+  perspective: 1600px;
+}
+.project-card-3d {
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .scroll-pill-dot {
+    animation: none;
+  }
+  .project-card-3d,
+  .css-fallback-keyboard {
+    transition: none;
+  }
+}
