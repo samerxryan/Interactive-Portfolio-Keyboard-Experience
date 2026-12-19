@@ -201,7 +201,7 @@ export const PORTFOLIO_CONFIG: PortfolioConfig = {
   },
   hero: {
     resumeLabel: 'Resume (PDF)',
-    resumeUrl: '/assets/aistudio/CV_Samer_Rayen_Ncib_Cloud_DevOpsdocx_ecea1d16.pdf',
+    resumeUrl: 'assets/aistudio/CV_Samer_Rayen_Ncib_Cloud_DevOpsdocx_ecea1d16.pdf',
     resumeFilename: 'CV_Samer_Rayen_Ncib_Cloud_DevOps.pdf',
     hireMeLabel: 'Contact',
     scrollPromptLabel: 'Scroll to Tech Stack',

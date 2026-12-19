@@ -1,5 +1,6 @@
+import {isPlatformBrowser} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
-import {ChangeDetectionStrategy, Component, inject, input, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, input, PLATFORM_ID, signal} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MatIconModule} from '@angular/material/icon';
 import type {PortfolioConfig} from '../data/portfolio.config';
@@ -131,10 +132,21 @@ interface ContactApiResponse {
             @if (status() === 'success') {
               <div
                 role="status"
-                class="flex items-center gap-2 rounded-lg border px-4 py-3 text-sm bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                class="flex flex-col gap-3 rounded-lg border px-4 py-3 text-sm bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
               >
-                <mat-icon class="!text-[18px] !w-[18px] !h-[18px] shrink-0">check_circle</mat-icon>
-                <span>{{ feedback() }}</span>
+                <div class="flex items-center gap-2">
+                  <mat-icon class="!text-[18px] !w-[18px] !h-[18px] shrink-0">check_circle</mat-icon>
+                  <span>{{ feedback() }}</span>
+                </div>
+                @if (mailtoFallback()) {
+                  <a
+                    [href]="mailtoFallback()"
+                    class="inline-flex items-center justify-center gap-2 self-start h-9 px-3.5 rounded-lg border border-emerald-500/40 font-semibold text-xs text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/15 transition-colors"
+                  >
+                    <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">mail</mat-icon>
+                    <span>Open in Email App</span>
+                  </a>
+                }
               </div>
             }
 
@@ -170,10 +182,12 @@ export class ContactSection {
   readonly assetSlot = input<string>('contact-mark');
 
   private readonly http = inject(HttpClient);
+  private readonly platformId = inject(PLATFORM_ID);
 
   protected readonly submitted = signal(false);
   protected readonly status = signal<'idle' | 'submitting' | 'success' | 'error'>('idle');
   protected readonly feedback = signal('');
+  protected readonly mailtoFallback = signal<string | null>(null);
 
   protected readonly form = new FormGroup({
     fullName: new FormControl('', {
@@ -200,8 +214,17 @@ export class ContactSection {
 
     this.status.set('submitting');
     this.feedback.set('');
+    this.mailtoFallback.set(null);
 
     const payload = this.form.getRawValue();
+    const isGitHubPages =
+      isPlatformBrowser(this.platformId) && window.location.hostname.endsWith('.github.io');
+
+    if (isGitHubPages) {
+      this.activateMailtoFallback(payload);
+      return;
+    }
+
     this.http.post<ContactApiResponse>('/api/contact', payload).subscribe({
       next: (res) => {
         this.status.set('success');
@@ -210,6 +233,10 @@ export class ContactSection {
         this.submitted.set(false);
       },
       error: (err) => {
+        if (err?.status === 404 || err?.status === 405 || err?.status === 0) {
+          this.activateMailtoFallback(payload);
+          return;
+        }
         this.status.set('error');
         const msg =
           err?.error?.error ||
@@ -217,5 +244,19 @@ export class ContactSection {
         this.feedback.set(msg);
       },
     });
+  }
+
+  private activateMailtoFallback(payload: {fullName: string; email: string; message: string}): void {
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${payload.fullName}`);
+    const body = encodeURIComponent(
+      `Name: ${payload.fullName}\nEmail: ${payload.email}\n\n${payload.message}`,
+    );
+    this.mailtoFallback.set(`mailto:${this.copy().emailAddress}?subject=${subject}&body=${body}`);
+    this.status.set('success');
+    this.feedback.set(
+      `Your message draft is ready. Click below to send it directly to ${this.copy().emailAddress}.`,
+    );
+    this.form.reset();
+    this.submitted.set(false);
   }
 }
